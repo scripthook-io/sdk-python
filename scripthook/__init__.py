@@ -12,7 +12,7 @@ import os
 import sys
 import time
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["input", "raw_input_bytes", "output", "log", "warn", "error", "request", "email"]
 
 _START = time.monotonic()
