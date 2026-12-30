@@ -34,6 +34,17 @@ class OutputTest(unittest.TestCase):
         self.assertEqual(out, "first\n")
         self.assertIn("only be called once", err)
 
+    def test_a_call_that_raises_leaves_output_usable(self):
+        code = (
+            "for bad in (lambda: sh.output(b'x', status=200), lambda: sh.output({'s': {1, 2}})):\n"
+            "    try:\n        bad()\n    except TypeError as e:\n        sh.log(e)\n"
+            "sh.output('ok')"
+        )
+        out, err = run(code)
+        self.assertEqual(out, "ok\n")
+        self.assertIn("not bytes", err)
+        self.assertIn("not JSON serializable", err)
+
     def test_envelope(self):
         out, _ = run("sh.output({'error': 'bad signature'}, status=400, headers={'x-reason': 'sig'})")
         self.assertEqual(

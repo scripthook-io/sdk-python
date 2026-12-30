@@ -53,8 +53,16 @@ def output(value, status=None, headers=None):
     global _output_done
     if _output_done:
         raise RuntimeError("output() may only be called once")
+    # Build everything first: a call that raises here (bytes with status or
+    # headers, a value json can't encode) hasn't used up the one output.
+    payload = _serialize(value, status, headers)
     _output_done = True
+    view = memoryview(payload)
+    while view:  # os.write may write only part of a large payload
+        view = view[os.write(_OUT_FD, view):]
 
+
+def _serialize(value, status, headers):
     if status is not None or headers is not None:
         if isinstance(value, (bytes, bytearray)):
             raise TypeError("output() with status or headers takes a str or JSON value, not bytes")
@@ -63,16 +71,12 @@ def output(value, status=None, headers=None):
             env["status"] = status
         if headers is not None:
             env["headers"] = headers
-        payload = (json.dumps({"$scripthook": env}) + "\n").encode()
-    elif isinstance(value, (bytes, bytearray)):
-        payload = bytes(value)
-    elif isinstance(value, str):
-        payload = value.encode() if value.endswith("\n") else (value + "\n").encode()
-    else:
-        payload = (json.dumps(value) + "\n").encode()
-    view = memoryview(payload)
-    while view:  # os.write may write only part of a large payload
-        view = view[os.write(_OUT_FD, view):]
+        return (json.dumps({"$scripthook": env}) + "\n").encode()
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, str):
+        return value.encode() if value.endswith("\n") else (value + "\n").encode()
+    return (json.dumps(value) + "\n").encode()
 
 
 def _emit(level, args):
