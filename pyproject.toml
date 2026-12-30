@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scripthook"
+dynamic = ["version"]
+description = "The optional ScriptHook helper for Python functions: input on stdin, output on stdout, logs on stderr."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "ScriptHook", email = "support@scripthook.io" }]
+keywords = ["scripthook", "webhook", "webhooks", "cron", "serverless", "functions", "stdin", "stdout"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Internet :: WWW/HTTP",
+]
+
+[project.urls]
+Homepage = "https://scripthook.io"
+Documentation = "https://docs.scripthook.io/languages/python"
+Source = "https://github.com/scripthook-io/sdk-python"
+Issues = "https://github.com/scripthook-io/sdk-python/issues"
+
+[tool.hatch.version]
+path = "scripthook/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["scripthook"]
+
+[tool.hatch.build.targets.sdist]
+include = ["scripthook", "tests", "README.md", "LICENSE", "pyproject.toml"]
