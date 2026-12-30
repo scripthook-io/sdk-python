@@ -1,0 +1,44 @@
+# Publishes to PyPI when a GitHub release is published. Trusted publishing:
+# PyPI accepts this workflow in this repo through OIDC, so no token is stored
+# anywhere. Only the upload job can request that identity, and it runs in the
+# `release` environment, which waits for a maintainer's approval.
+name: publish
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check the tag matches __version__
+        run: |
+          version="$(python -c 'import re; print(re.search(r"__version__ = \"(.+)\"", open("scripthook/__init__.py").read()).group(1))')"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The release tag is $GITHUB_REF_NAME but __version__ says $version." >&2
+            exit 1
+          fi
+      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+  upload:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
