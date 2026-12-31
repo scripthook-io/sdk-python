@@ -23,8 +23,9 @@ echo '{"n": 21}' | python index.py
 
 ## Install
 
-On ScriptHook there's nothing to install: every build gets this package from the platform. Install
-it locally to run a function on your own machine:
+On ScriptHook there's nothing to install: the build adds this package from your import, like any
+dependency. Install it
+locally to run a function on your own machine:
 
 ```bash
 pip install scripthook
